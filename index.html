@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENHA Chatbot - ENHYPEN</title>
+    <style>
+        :root {
+            --primary-color: #FFD54F;
+            --secondary-color: #FFFDE7;
+            --chat-bg: rgba(249, 249, 246, 0.85);
+            --text-dark: #1A1A1A;
+            --bubble-user: #FFE082;
+            --bubble-bot: rgba(255, 255, 255, 0.92);
+            --border-color: #E0E0E0;
+            --accent-game: #FF8A80;
+            --accent-mood: #64B5F6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #FCE4EC; 
+            background-image: 
+                url('98668a2e4f4e581f0f029a4dacbd0a8c.png'), 
+                url('98668a2e4f4e581f0f029a4dacbd0a8c.png');
+            background-position: 
+                left center, 
+                right center;
+            background-repeat: no-repeat;
+            background-size: contain; 
+            
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 750px;
+            height: 90vh;
+            background-color: transparent;
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            position: relative;
+            z-index: 10;
+        }
+
+        .chat-header {
+            background-color: var(--primary-color);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            z-index: 15;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #E0E0E0;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 4px;
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 16px;
+            height: 16px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+
+        .header-info h2 {
+            font-size: 22px;
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header-info p {
+            font-size: 15px;
+            color: #616161;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            background-image: linear-gradient(rgba(249, 249, 246, 0.35), rgba(249, 249, 246, 0.35)), url('16631941aa09811853ac479400ae727e.png?v=1');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-end;
+            gap: 14px;
+            max-width: 85%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .message.bot { align-self: flex-start; }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+        .bot-thumb {
+            width: 55px;
+            height: 55px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bot-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 2px;
+        }
+
+        .message-bubble {
+            padding: 16px 20px;
+            border-radius: 18px;
+            font-size: 16px;
+            line-height: 1.5;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .bot .message-bubble {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: var(--text-dark);
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .user .message-bubble {
+            background-color: rgba(255, 213, 79, 0.95);
+            color: var(--text-dark);
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            background-color: white;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 15;
+        }
+
+        .btn-shortcut-game {
+            background-color: var(--accent-game);
+            color: white;
+            border: none;
+            padding: 14px 16px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 138, 128, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-shortcut-game:hover {
+            background-color: #FF5252;
+            transform: scale(1.03);
+        }
+
+        .btn-shortcut-mood {
+            background-color: var(--accent-mood);
+            color: white;
+            border: none;
+            padding: 14px 16px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(100, 181, 246, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-shortcut-mood:hover {
+            background-color: #1E88E5;
+            transform: scale(1.03);
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 16px 22px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .chat-input-area button[type="submit"] {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 16px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* MODALES (VENTANAS EMERGENTES) */
+        .game-modal, .mood-modal {
+            display: none; 
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .game-box, .mood-box {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+        }
+
+        .enha-commentary-box {
+            background: #FFF9C4;
+            border: 2px solid #FFF59D;
+            width: 260px;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .enha-mini-avatar {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            padding: 5px;
+            border: 2px solid var(--primary-color);
+            object-fit: contain;
+        }
+
+        .enha-speech-bubble {
+            font-size: 14px;
+            color: #424242;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+            font-weight: bold;
+        }
+
+        h3 { margin-bottom: 10px; color: var(--text-dark); }
+        .game-progress-text { font-size: 13px; color: #757575; font-weight: bold; margin-bottom: 15px; }
+
+        .difficulty-container, .quiz-container { display: none; }
+        .difficulty-container.active, .quiz-container.active { display: block; }
+
+        .options-grid, .mood-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .btn-game-opt, .btn-mood-opt {
+            background: white;
+            border: 2px solid var(--primary-color);
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            width: 90%;
+            transition: all 0.2s ease;
+        }
+
+        .btn-mood-opt {
+            border: 2px solid var(--accent-mood);
+        }
+
+        .btn-game-opt:hover { background: #FFF9C4; transform: translateY(-2px); }
+        .btn-mood-opt:hover { background: #E3F2FD; transform: translateY(-2px); }
+
+        .btn-audio-play {
+            background-color: #FF8A80;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(255,138,128,0.4);
+        }
+
+        .btn-audio-play:disabled { background-color: #ccc; cursor: not-allowed; box-shadow: none; }
+        .game-feedback { margin-top: 15px; font-weight: 600; font-size: 15px; min-height: 22px; }
+
+        /* Contenedor del resultado de recomendaciones */
+        .mood-recommendation-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #F5F5F5;
+            border-radius: 12px;
+            text-align: left;
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            body { background-image: none; } 
+        }
+
+        @media (max-width: 768px) {
+            .game-modal, .mood-modal { flex-direction: column; justify-content: center; }
+            .enha-commentary-box { width: 100%; max-width: 420px; flex-direction: row; text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Encabezado -->
+        <div class="chat-header">
+            <div class="avatar-container">
+                <img src="ENHA.png" alt="ENHA">
+                <div class="status-dot"></div>
+            </div>
+            <div class="header-info">
+                <h2>ENHA 🐾</h2>
+                <p>En línea • Tu aliada ENGENE</p>
+            </div>
+        </div>
+
+        <!-- Mensajes del Chat Principal -->
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <!-- Entrada de texto con dos atajos fuera del chat -->
+        <form class="chat-input-area" id="chatForm">
+            <button type="button" class="btn-shortcut-game" id="btnOpenGame">🎮 Minijuego</button>
+            <button type="button" class="btn-shortcut-mood" id="btnOpenMood">✨ Ánimo</button>
+            <input type="text" id="userInput" placeholder="Escribe el número u opción que te interese..." autocomplete="off" required>
+            <button type="submit">Enviar</button>
+        </form>
+
+        <!-- VENTANA EMERGENTE 1: MINIJUEGO -->
+        <div class="game-modal" id="gameModal">
+            <div class="game-box">
+                <span class="close-btn" id="btnCloseGame">&times;</span>
+                <h3>🎵 Adivina la Canción 🎵</h3>
+                <div class="game-progress-text" id="gameProgress">Nivel por empezar</div>
+                
+                <div class="difficulty-container active" id="diffContainer">
+                    <p style="margin-bottom: 15px; color: #555;">¡Elige un nivel! Tendrás opciones para adivinar con calma ✨</p>
+                    <button class="btn-game-opt" id="btnFacil">Nivel Fácil (1 Canción) ✨</button>
+                    <button class="btn-game-opt" id="btnMedio">Nivel Medio (3 Canciones) ⚡</button>
+                    <button class="btn-game-opt" id="btnDificil">Nivel Difícil (3 Canciones) 🔥</button>
+                </div>
+
+                <div class="quiz-container" id="quizContainer">
+                    <p id="emojiPista" style="font-size: 26px; margin-bottom: 5px;"></p>
+                    <p id="textoPista" style="font-size: 14px; color: #666; font-style: italic; margin-bottom: 15px;"></p>
+                    <button class="btn-audio-play" id="btnAudio">🔊 Escuchar Pista (5s)</button>
+                    <div class="options-grid" id="optionsGrid"></div>
+                    <div class="game-feedback" id="gameFeedback"></div>
+                </div>
+            </div>
+
+            <div class="enha-commentary-box">
+                <img src="ENHA.png" class="enha-mini-avatar" alt="ENHA Mini">
+                <div class="enha-speech-bubble" id="enhaSpeech">
+                    ¡Hola! Soy ENHA. Elige un nivel a la izquierda. ¡Te ayudaré si eres ENGENE principiante! 🐱⭐
+                </div>
+            </div>
+        </div>
+
+        <!-- VENTANA EMERGENTE 2: RECOMENDADOR DE ÁNIMO -->
+        <div class="mood-modal" id="moodModal">
+            <div class="mood-box">
+                <span class="close-btn" id="btnCloseMood">&times;</span>
+                <h3>✨ ¿Cómo te sientes hoy? ✨</h3>
+                <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Dime tu estado de ánimo y te daré la canción perfecta.</p>
+                
+                <div class="mood-grid">
+                    <button class="btn-mood-opt" data-mood="feliz">😊 Feliz</button>
+                    <button class="btn-mood-opt" data-mood="triste">😢 Triste</button>
+                    <button class="btn-mood-opt" data-mood="relajado">😴 Relajado</button>
+                    <button class="btn-mood-opt" data-mood="motivado">💪 Motivado</button>
+                    <button class="btn-mood-opt" data-mood="enamorado">❤️ Enamorado</button>
+                </div>
+
+                <div class="mood-recommendation-box" id="moodRecBox"></div>
+            </div>
+
+            <div class="enha-commentary-box">
+                <img src="ENHA.png" class="enha-mini-avatar" alt="ENHA Mini">
+                <div class="enha-speech-bubble" id="enhaMoodSpeech">
+                    ¡Cuéntame cómo estás! Presiona cualquier botón de ánimo y te recomendaré un rolón absoluto. 🐱✨
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // INFORMACIÓN COMPLETA SIN RECORTAR
+        const enhypenData = {
+            "1": {
+                nombre: "1 Jungwon",
+                info: `<b>Nombre completo:</b> Yang Jungwon<br>
+                <b>Nombre coreano:</b> 양정원<br>
+                <b>Posición:</b> Líder, vocalista, bailarín<br>
+                <b>Fecha de nacimiento:</b> 9 de febrero de 2004<br>
+                <b>Signo zodiacal:</b> Acuario<br>
+                <b>Nacionalidad:</b> Coreana<br>
+                <b>Animal representativo:</b> Gato<br>
+                <b>Emoji representativo:</b> 🐈<br><br>
+                <b>🐾 Datos que toda ENGENE debería saber:</b><br>
+                • Es el líder de ENHYPEN.<br>
+                • Participó en el programa de supervivencia I-LAND.<br>
+                • Es conocido por su responsabilidad y madurez.<br>
+                • Tiene una personalidad amable y tranquila.<br>
+                • Destaca por sus expresiones faciales durante las actuaciones.<br><br>
+                <b>❓ Preguntas frecuentes:</b><br>
+                - ¿Cuál es su color favorito? El azul.<br>
+                - ¿Cuál es su apodo? Yang Garden.<br>
+                - ¿Qué le gusta hacer? Escuchar música y pasar tiempo con los miembros.`
+            },
+            "2": {
+                nombre: "2 Heeseung",
+                info: `<b>Nombre completo:</b> Lee Heeseung<br>
+                <b>Nombre coreano:</b> 이희승<br>
+                <b>Posición:</b> Vocalista principal, bailarín<br>
+                <b>Fecha de nacimiento:</b> 15 de octubre de 2001<br>
+                <b>Signo zodiacal:</b> Libra<br>
+                <b>Nacionalidad:</b> Coreana<br>
+                <b>Animal representativo:</b> Ciervo<br>
+                <b>Emoji representativo:</b> 🦌<br><br>
+                <b>🐾 Datos que toda ENGENE debería saber:</b><br>
+                • Es el miembro de mayor edad.<br>
+                • Es conocido como el "ace" del grupo.<br>
+                • Destaca en canto, baile y rap.<br>
+                • Fue aprendiz durante varios años antes de debutar.<br><br>
+                <b>❓ Preguntas frecuentes:</b><br>
+                - ¿Por qué lo llaman el ace? Porque sobresale en múltiples áreas artísticas.<br>
+                - ¿Cuál es una de sus mayores fortalezas? Su voz estable y versátil.`
+            },
+            "3": {
+                nombre: "3 Jay",
+                info: `<b>Nombre completo:</b> Park Jongseong (Jay Park)<br>
+                <b>Nombre coreano:</b> 박종성<br>
+                <b>Posición:</b> Rapero, bailarín, vocalista<br>
+                <b>Fecha de nacimiento:</b> 20 de abril de 2002<br>
+                <b>Signo zodiacal:</b> Tauro<br>
+                <b>Nacionalidad:</b> Coreano-estadounidense<br>
+                <b>Animal representativo:</b> Águila<br>
+                <b>Emoji representativo:</b> 🦅<br><br>
+                <b>🐾 Datos que toda ENGENE debería saber:</b><br>
+                • Nació en Estados Unidos.<br>
+                • Tiene gran interés por la moda.<br>
+                • Es muy expresivo y divertido.<br>
+                • Es conocido por cuidar a los demás miembros.<br><br>
+                <b>❓ Preguntas frecuentes:</b><br>
+                - ¿Habla inglés? Sí, con fluidez.<br>
+                - ¿Qué le apasiona? La moda, la cocina y los accesorios.`
+            },
+            "4": {
+                nombre: "4 Jake",
+                info: `<b>Nombre completo:</b> Jake Sim<br>
+                <b>Nombre coreano:</b> 심재윤<br>
+                <b>Posición:</b> Vocalista, rapero<br>
+                <b>Fecha de nacimiento:</b> 15 de noviembre de 2002<br>
+                <b>Signo zodiacal:</b> Escorpio<br>
+                <b>Nacionalidad:</b> Coreano-australiano<br>
+                <b>Animal representativo:</b> Perro<br>
+                <b>Emoji representativo:</b> 🐶<br><br>
+                <b>🐾 Datos que toda ENGENE debería saber:</b><br>
+                • Creció en Australia.<br>
+                • Es famoso por su personalidad amable.<br>
+                • Aprendió rápidamente durante su entrenamiento.<br>
+                • Tiene una relación cercana con todos los miembros.<br><br>
+                <b>❓ Preguntas frecuentes:</b><br>
+                - ¿Habla inglés? Sí, es uno de sus idiomas nativos.<br>
+                - ¿Por qué las ENGENE lo quieren tanto? Por su personalidad cálida y amigable.`
+            },
+            "5": {
+                nombre: "5 Sunghoon",
+                info: `<b>Nombre completo:</b> Park Sunghoon<br>
+                <b>Nombre coreano:</b> 박성훈<br>
+                <b>Posición:</b> Vocalista, bailarín<br>
+                <b>Fecha de nacimiento:</b> 8 de diciembre de 2002<br>
+                <b>Signo zodiacal:</b> Sagitario<br>
+                <b>Nacionalidad:</b> Coreana<br>
+                <b>Animal representativo:</b> Pingüino<br>
+                <b>Emoji representativo:</b> 🐧<br><br>
+                <b>🐾 Datos que toda ENGENE debería saber:</b><br>
+                • Fue patinador artístico profesional.<br>
+                • Ganó varias competencias nacionales.<br>
+                • Tiene una imagen elegante y sofisticada.<br>
+                • Fue presentador de programas musicales.<br><br>
+                <b>❓ Preguntas frecuentes:</b><br>
+                - ¿Por qué lo representan con un pingüino? Por su apariencia y personalidad tranquila.<br>
+                - ¿Qué hacía antes de debutar? Patinaje artístico competitivo.`
+            },
+            "6": {
+                nombre: "6 Sunoo",
+                info: `<b>Nombre completo:</b> Kim Sunoo<br>
+                <b>Nombre coreano:</b> 김선우<br>
+                <b>Posición:</b> Vocalista<br>
+                <b>Fecha de nacimiento:</b> 24 de junio de 2003<br>
+                <b>Signo zodiacal:</b> Cáncer<br>
+                <b>Nacionalidad:</b> Coreana<br>
+                <b>Animal representativo:</b> Zorro<br>
+                <b>Emoji representativo:</b> 🦊<br><br>
+                <b>🐾 Datos que toda ENGENE debería saber:</b><br>
+                • Es famoso por sus expresiones faciales.<br>
+                • Tiene una energía brillante y positiva.<br>
+                • Es muy querido por su simpatía.<br>
+                • Destaca en conceptos alegres y expresivos.<br><br>
+                <b>❓ Preguntas frecuentes:</b><br>
+                - ¿Qué lo hace especial en el escenario? Su carisma y expresividad.<br>
+                - ¿Cómo describen los fans su personalidad? Dulce, divertida y encantadora.`
+            },
+            "7": {
+                nombre: "7 Ni-ki",
+                info: `<b>Nombre completo:</b> Nishimura Riki<br>
+                <b>Nombre japonés:</b> 西村力<br>
+                <b>Posición:</b> Bailarín principal, vocalista<br>
+                <b>Fecha de nacimiento:</b> 9 de diciembre de 2005<br>
+                <b>Signo zodiacal:</b> Sagitario<br>
+                <b>Nacionalidad:</b> Japonesa<br>
+                <b>Animal representativo:</b> Puma<br>
+                <b>Emoji representativo:</b> 🐆<br><br>
+                <b>🐾 Datos que toda ENGENE debería saber:</b><br>
+                • Es el maknae (miembro más joven).<br>
+                • Es considerado uno de los mejores bailarines de su generación.<br>
+                • Debutó siendo muy joven.<br>
+                • Tiene una presencia escénica impresionante.<br><br>
+                <b>❓ Preguntas frecuentes:</b><br>
+                - ¿Por qué es tan famoso por su baile? Por su técnica, precisión y energía.<br>
+                - ¿Qué idiomas habla? Japonés, coreano y algo de inglés.`
+            }
+        };
+
+        // BASE DE DATOS DE RECOMENDACIONES POR ESTADO DE ÁNIMO
+        const cancionesPorAnimo = {
+            feliz: {
+                cancion: "Polaroid Love / XO (Only If You Say Yes)",
+                frase: "¡Qué bonita energía tienes hoy! Estas canciones son súper alegres y dulces. Ideales para mantener esa sonrisota todo el día. 📸✨"
+            },
+            triste: {
+                cancion: "Fatal Trouble / Just A Little Bit",
+                frase: "Está bien no estar bien todo el tiempo... Deja que estas hermosas melodías te abracen el corazoncito. Llorar sana. 🥺💔"
+            },
+            relajado: {
+                cancion: "Not For Sale / TFW (That Feeling When)",
+                frase: "Perfecto para bajar las revoluciones. Tómate una bebida tibia, recuéstate y disfruta de estas vibras chill y tranquilas. ☕☁️"
+            },
+            motivado: {
+                cancion: "Go Big or Go Home / Blessed-Cursed",
+                frase: "¡Eso es, con todo! Súbele todo el volumen a estos ritmos pesados y llenos de energía para romperla en lo que estés haciendo. 🔥💪"
+            },
+            enamorado: {
+                cancion: "Bite Me / Sweet Venom",
+                frase: "¡Uff, mariposas en el estómago! Siente la intensidad del concepto de los chicos con un toque adictivo y romántico. 🦷❤️"
+            }
+        };
+
+        const bancoCanciones = {
+            facil: [
+                { emojis: "🩸🦇🍷", pista: "¡Su mítica canción de debut!", opciones: ["Given-Taken", "Bite Me", "Sweet Venom", "Blessed-Cursed"], correcta: "Given-Taken", audio: "musica/given-taken.mp3" }
+            ],
+            medio: [
+                { emojis: "🔥🌡️🥵", pista: "La canción más viral en TikTok. 'Don't stop...'", opciones: ["Fever", "XO", "Drunk-Dazed", "Tamed-Dashed"], correcta: "Fever", audio: "musica/fever.mp3" },
+                { emojis: "🦷🩸💔", pista: "Paso icónico donde piden que los muerdan", opciones: ["Bite Me", "Sacrifice", "Chaconne", "Fatal Trouble"], correcta: "Bite Me", audio: "musica/bite-me.mp3" },
+                { emojis: "🤫❌⭕", pista: "Hit pop súper dulce: 'Just say XO...'", opciones: ["XO (Only If You Say Yes)", "ParadoXX Invasion", "Attention, please!", "Polaroid Love"], correcta: "XO (Only If You Say Yes)", audio: "musica/xo.mp3" }
+            ],
+            dificil: [
+                { emojis: "🎻💀🎭", pista: "Sofisticada melodía con nombre de danza clásica", opciones: ["Chaconne", "Fate", "Criminal Love", "Still Monster"], correcta: "Chaconne", audio: "musica/chaconne.mp3" },
+                { emojis: "🌌🕯️🩸", pista: "Potente introducción de su serie webtoon", opciones: ["Fate", "Intro: Walk the Line", "Outro: Cross the Line", "Mortal"], correcta: "Fate", audio: "musica/fate.mp3" },
+                { emojis: "🎡🥴🎉", pista: "Un carnaval caótico lleno de adrenalina y copas flotantes", opciones: ["Drunk-Dazed", "One In A Billion", "Scream", "Go Big or Go Home"], correcta: "Drunk-Dazed", audio: "musica/drunk-dazed.mp3" }
+            ]
+        };
+
+        let nivelActual = '';
+        let listaPreguntasNivel = [];
+        let indicePreguntaActual = 0;
+        let preguntaActual = null;
+        let audioObjeto = null;
+
+        const chatMessages = document.getElementById('chatMessages');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+        
+        const gameModal = document.getElementById('gameModal');
+        const moodModal = document.getElementById('moodModal');
+        
+        const diffContainer = document.getElementById('diffContainer');
+        const quizContainer = document.getElementById('quizContainer');
+        const enhaSpeech = document.getElementById('enhaSpeech');
+        const enhaMoodSpeech = document.getElementById('enhaMoodSpeech');
+        const moodRecBox = document.getElementById('moodRecBox');
+
+        function appendMessage(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender);
+            let avatarHTML = sender === 'bot' ? `<div class="bot-thumb"><img src="ENHA.png" alt="ENHA"></div>` : '';
+            messageDiv.innerHTML = `${avatarHTML}<div class="message-bubble">${text}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // CONTROL VENTANA MINIJUEGO
+        function abrirVentanaJuego() {
+            cerrarVentanaMood();
+            gameModal.style.display = "flex";
+            diffContainer.classList.add('active');
+            quizContainer.classList.remove('active');
+            document.getElementById('gameProgress').innerText = "Listo para jugar";
+            enhaSpeech.innerHTML = "¡Elige un nivel! Vamos a ir respondiendo una por una sin presiones. 💕";
+            detenerAudio();
+        }
+
+        function cerrarVentanaJuego() {
+            gameModal.style.display = "none";
+            detenerAudio();
+        }
+
+        // CONTROL VENTANA ÁNIMO (RECOMENDADOR DE CANCIONES)
+        function abrirVentanaMood() {
+            cerrarVentanaJuego();
+            moodModal.style.display = "flex";
+            moodRecBox.style.display = "none";
+            enhaMoodSpeech.innerHTML = "¡Cuéntame cómo estás! Presiona cualquier botón de ánimo y te recomendaré un rolón absoluto. 🐱✨";
+        }
+
+        function cerrarVentanaMood() {
+            moodModal.style.display = "none";
+        }
+
+        function procesarRecomendacionMood(animo) {
+            const datos = cancionesPorAnimo[animo];
+            moodRecBox.style.display = "block";
+            moodRecBox.innerHTML = `<strong>🎵 Temazo sugerido:</strong><br><span style="color:#1E88E5; font-size:18px; font-weight:bold;">${datos.cancion}</span>`;
+            enhaMoodSpeech.innerHTML = `<b>ENHA opina:</b> ${datos.frase}`;
+        }
+
+        // INTERNA DEL JUEGO
+        function iniciarNivel(nivel) {
+            nivelActual = nivel;
+            listaPreguntasNivel = [...bancoCanciones[nivel]]; 
+            indicePreguntaActual = 0;
+            diffContainer.classList.remove('active');
+            quizContainer.classList.add('active');
+            enhaSpeech.innerHTML = "¡Muy bien! Escucha con cuidado la melodía y selecciona la opción correcta. ¡Tú puedes!";
+            desplegarPregunta();
+        }
+
+        function desplegarPregunta() {
+            preguntaActual = listaPreguntasNivel[indicePreguntaActual];
+            document.getElementById('gameProgress').innerText = `Nivel: ${nivelActual.toUpperCase()} — Canción ${indicePreguntaActual + 1} de ${listaPreguntasNivel.length}`;
+            document.getElementById('emojiPista').innerText = preguntaActual.emojis;
+            document.getElementById('textoPista').innerText = preguntaActual.pista;
+            document.getElementById('gameFeedback').innerHTML = "";
+            
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = "";
+            
+            preguntaActual.opciones.forEach(opcion => {
+                const btn = document.createElement('button');
+                btn.classList.add('btn-game-opt');
+                btn.innerText = opcion;
+                btn.onclick = () => verificarRespuesta(opcion);
+                grid.appendChild(btn);
+            });
+
+            if (audioObjeto) detenerAudio();
+            audioObjeto = new Audio(preguntaActual.audio);
+        }
+
+        function reproducir5Segundos() {
+            if (!audioObjeto) return;
+            const btn = document.getElementById('btnAudio');
+            btn.disabled = true;
+            btn.innerText = "🎵 Escuchando...";
+            audioObjeto.currentTime = 0;
+            audioObjeto.play();
+
+            setTimeout(() => {
+                detenerAudio();
+                btn.disabled = false;
+                btn.innerText = "🔊 Escuchar de nuevo (5s)";
+            }, 5000);
+        }
+
+        function detenerAudio() {
+            if (audioObjeto) {
+                audioObjeto.pause();
+                audioObjeto.currentTime = 0;
+            }
+        }
+
+        function verificarRespuesta(seleccionada) {
+            const feedback = document.getElementById('gameFeedback');
+            if (seleccionada === preguntaActual.correcta) {
+                detenerAudio();
+                indicePreguntaActual++;
+                
+                if (indicePreguntaActual >= listaPreguntasNivel.length) {
+                    feedback.innerHTML = `<span style="color: #4CAF50;">🎉 ¡Correcto!</span>`;
+                    enhaSpeech.innerHTML = `🌟 <b>¡Felicidades ENGENE!</b> Lograste completar con éxito todo el <b>Nivel ${nivelActual.toUpperCase()}</b>. ¡Has aprendido muchísimo hoy! Eres genial. 🐾💖`;
+                    document.getElementById('optionsGrid').innerHTML = "";
+                    setTimeout(() => { abrirVentanaJuego(); }, 4000);
+                } else {
+                    feedback.innerHTML = `<span style="color: #4CAF50;">🎉 ¡Excelente! ¡A por la siguiente pista!</span>`;
+                    setTimeout(() => { desplegarPregunta(); }, 1500);
+                }
+            } else {
+                feedback.innerHTML = `<span style="color: #FF5252;">❌ ¡Cerca, pero no! Intenta escuchar otra vez.</span>`;
+            }
+        }
+
+        // INICIALIZADORES AL CARGAR EL NAVEGADOR[cite: 1]
+        document.addEventListener("DOMContentLoaded", () => {
+            const bienvenidaTexto = `¡Bienvenido al menú de miembros de ENHYPEN! 🥰<br>
+            Soy <b>ENHA</b>, tu guía virtual animada y mejor aliada ENGENE. 🐾<br><br>
+            ¿Quieres conocer mejor a un miembro de ENHYPEN? Escribe el número de la opción que te interese:<br>
+            <b>1</b> Jungwon (Líder)<br>
+            <b>2</b> Heeseung<br>
+            <b>3</b> Jay<br>
+            <b>4</b> Jake<br>
+            <b>5</b> Sunghoon<br>
+            <b>6</b> Sunoo<br>
+            <b>7</b> Ni-ki<br><br>
+            <i>Si escribes el nombre de un miembro directamente, ¡te indicaré qué opción elegir!</i> 😉<br><br>
+            ⚡ <b>¡OPCIONES ADICIONALES FUERA DEL CHAT!</b><br>
+            • Haz clic abajo en <b>🎮 Minijuego</b> para abrir el panel integrado de adivinar canciones con audio.<br>
+            • Haz clic abajo en <b>✨ Ánimo</b> para abrir una ventana especial sobre mí donde podré recomendarte canciones según tu humor. ¡Pruébalos ya! 🎉🎵`;
+            
+            appendMessage('bot', bienvenidaTexto);
+
+            // Escuchadores para abrir/cerrar paneles
+            document.getElementById('btnOpenGame').addEventListener('click', abrirVentanaJuego);
+            document.getElementById('btnCloseGame').addEventListener('click', cerrarVentanaJuego);
+            
+            document.getElementById('btnOpenMood').addEventListener('click', abrirVentanaMood);
+            document.getElementById('btnCloseMood').addEventListener('click', cerrarVentanaMood);
+
+            // Asignación de clics del recomendador de ánimos
+            document.querySelectorAll('.btn-mood-opt').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const animo = e.target.getAttribute('data-mood');
+                    procesarRecomendacionMood(animo);
+                });
+            });
+
+            // Asignación del minijuego
+            document.getElementById('btnFacil').addEventListener('click', () => iniciarNivel('facil'));
+            document.getElementById('btnMedio').addEventListener('click', () => iniciarNivel('medio'));
+            document.getElementById('btnDificil').addEventListener('click', () => iniciarNivel('dificil'));
+            document.getElementById('btnAudio').addEventListener('click', reproducir5Segundos);
+        });
+
+        // FORMULARIO PRINCIPAL
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage('user', text);
+            userInput.value = '';
+
+            setTimeout(() => {
+                const limpio = text.toLowerCase();
+                if (enhypenData[text]) {
+                    appendMessage('bot', `✨ Aquí tienes los datos de <b>${enhypenData[text].nombre}</b>:<br><br>${enhypenData[text].info}`);
+                } else {
+                    let encontrado = false;
+                    for (const key in enhypenData) {
+                        const primerNombre = enhypenData[key].nombre.split(' ')[1].toLowerCase();
+                        if (limpio.includes(primerNombre)) {
+                            appendMessage('bot', `¡Excelente elección! ${enhypenData[key].nombre.split(' ')[1]} es parte de ENHYPEN.<br>Para conocer toda su información, escribe <b>${key}</b>. 🐾`);
+                            encontrado = true;
+                            break;
+                        }
+                    }
+                    if (!encontrado) {
+                        appendMessage('bot', "Escribe un número del <b>1 al 7</b> para consultar sobre los miembros, o utiliza los botones de las herramientas exteriores inferiores. 🎵");
+                    }
+                }
+            }, 600);
+        });
+    </script>
+</body>
+</html>
